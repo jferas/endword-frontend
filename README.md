@@ -1,5 +1,24 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Profile setup
+
+Set `NEXT_PUBLIC_API_URL` to the EndWord backend URL, and include the frontend
+origin in the backend's `CORS_ORIGINS`. The browser stores an EndWord player ID
+locally; a named player can set a password to restore the profile on another
+device. Player names cannot currently be changed after they are chosen.
+
+To enable picture uploads, connect a separate **public Vercel Blob store** and
+set `BLOB_READ_WRITE_TOKEN` on the frontend server (including `.env.local` for
+local development). Never expose this token as a `NEXT_PUBLIC_` variable.
+Uploads are resized in the browser and are publicly accessible. DiceBear
+avatars work without a Blob store.
+
+EndWord's existing player API does not authenticate profile updates. The upload
+token endpoint likewise does not authenticate callers, so a public deployment
+can be abused to create Blob storage costs. Add authenticated sessions and
+durable rate limiting before enabling uploads in production. Replaced or
+removed pictures remain in Blob storage and must be cleaned up separately.
+
 ## Getting Started
 
 First, run the development server:
