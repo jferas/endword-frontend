@@ -15,7 +15,7 @@ export default function HelpPage() {
         <li>
           <strong>Build a new word.</strong> Add one to three letters, keeping
           the existing letters in order. For example, turn &quot;cat&quot; into
-          &quot;scat&quot; or &quot;coat&quot;.
+          &quot;catty&quot; or &quot;coat&quot;.
         </li>
         <li>
           <strong>Take turns.</strong> Another player must play before you can
@@ -27,12 +27,12 @@ export default function HelpPage() {
         </li>
         <li>
           <strong>Start the next game.</strong> The winner has two minutes to
-          choose a three- or four-letter starting word.
+          choose short starting word (three or four letters). Otherwise <strong>EndWord</strong> will automatically
+          select a random word. There will always be a another game to play.
         </li>
       </ol>
       <p>
-        EndWord is coming soon. Word validation and winner detection are still
-        in development.
+        EndWord is coming soon. Actual gameplay is still under development.
       </p>
       <Link
         href="/"
