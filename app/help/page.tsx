@@ -27,7 +27,7 @@ export default function HelpPage() {
         </li>
         <li>
           <strong>Start the next game.</strong> The winner has two minutes to
-          choose short starting word (three or four letters). Otherwise <strong>EndWord</strong> will automatically
+          choose a short starting word (three or four letters). Otherwise <strong>EndWord</strong> will automatically
           select a random word. There will always be a another game to play.
         </li>
       </ol>
