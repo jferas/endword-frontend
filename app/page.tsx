@@ -4,6 +4,7 @@ export default function Home() {
       <h1 className="text-3xl font-semibold sm:text-4xl">
         Coming in January.. the EndWord game!
       </h1>
+      <h2>Tap <strong>Help</strong> to get an idea of what&apos;s coming.</h2>
     </main>
   );
 }

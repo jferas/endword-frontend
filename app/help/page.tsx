@@ -5,17 +5,31 @@ export default function HelpPage() {
     <main className="mx-auto w-full max-w-xl space-y-6 p-4">
       <h1 className="text-center text-2xl font-semibold">How to Play</h1>
       <p>
-        EndWord is a shared word game. Starting with the current word, make a
-        new word by adding one to three letters while keeping the existing
-        letters in order. For example, you could turn &quot;cat&quot; into
-        &quot;scat&quot; or &quot;coat&quot;.
+        EndWord is a shared community word game that everyone can play.
       </p>
-      <p>
-        Players take turns building on the latest word; another player must
-        play before you can move again. The goal is to make a word that cannot
-        be extended with one to three letters. The winner gets two minutes to
-        choose a three- or four-letter starting word for the next game.
-      </p>
+      <ol className="list-decimal space-y-4 pl-6">
+        <li>
+          <strong>Look at the current word.</strong> Everyone plays on the
+          same shared word.
+        </li>
+        <li>
+          <strong>Build a new word.</strong> Add one to three letters, keeping
+          the existing letters in order. For example, turn &quot;cat&quot; into
+          &quot;scat&quot; or &quot;coat&quot;.
+        </li>
+        <li>
+          <strong>Take turns.</strong> Another player must play before you can
+          build on the latest word again.
+        </li>
+        <li>
+          <strong>Try to make the EndWord.</strong> The goal is a word that
+          cannot be extended with one to three letters.
+        </li>
+        <li>
+          <strong>Start the next game.</strong> The winner has two minutes to
+          choose a three- or four-letter starting word.
+        </li>
+      </ol>
       <p>
         EndWord is coming soon. Word validation and winner detection are still
         in development.
