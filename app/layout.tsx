@@ -34,9 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <button type="button" disabled title="Archive is coming soon" className="cursor-not-allowed text-gray-500">
                 Archive
               </button>
-              <button type="button" disabled title="Profile is coming soon" className="cursor-not-allowed text-gray-500">
-                Profile
-              </button>
+              <Link href="/profile">Profile</Link>
               <Link href="/help">Help</Link>
             </nav>
           </div>
