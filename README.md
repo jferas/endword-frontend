@@ -5,7 +5,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 Set `NEXT_PUBLIC_API_URL` to the EndWord backend URL, and include the frontend
 origin in the backend's `CORS_ORIGINS`. The browser stores an EndWord player ID
 locally; a named player can set a password to restore the profile on another
-device. Player names cannot currently be changed after they are chosen.
+device. Use Set Password or Change Password on the profile page to manage it.
+Player names cannot currently be changed after they are chosen.
+Players can also set a profile picture using an external HTTP or HTTPS image URL.
 
 To enable picture uploads, connect a separate **public Vercel Blob store** and
 set `BLOB_READ_WRITE_TOKEN` on the frontend server (including `.env.local` for

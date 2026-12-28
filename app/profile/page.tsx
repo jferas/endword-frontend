@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadPlayer, playerRequest, rememberPlayer, type Player } from "@/lib/player-api";
 import { uploadProfilePicture } from "@/lib/profile-pic-upload";
+import PasswordInput from "../components/PasswordInput";
 
 const button = "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
 const input = "w-full rounded border border-gray-400 bg-white px-3 py-2";
@@ -17,17 +18,18 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
-  const [password, setPassword] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
   const [loginName, setLoginName] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [avatarSeed, setAvatarSeed] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const pictureInput = useRef<HTMLInputElement>(null);
 
   function initialize() {
     return loadPlayer()
       .then((current) => {
         setPlayer(current);
         setBio(current.bio ?? "");
+        setImageUrl(current.profile_image_url ?? "");
         setAvatarSeed(crypto.randomUUID());
         setError("");
       })
@@ -81,21 +83,6 @@ export default function ProfilePage() {
     }, "Bio saved.");
   }
 
-  function submitPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!player) return;
-    void run(async () => {
-      await playerRequest("/players/set-password", {
-        player_id: player.player_id,
-        password,
-        current_password: player.has_password ? currentPassword : null,
-      });
-      setPlayer({ ...player, has_password: true });
-      setPassword("");
-      setCurrentPassword("");
-    }, "Password saved.");
-  }
-
   function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void run(async () => {
@@ -106,6 +93,7 @@ export default function ProfilePage() {
       rememberPlayer(existing);
       setPlayer(existing);
       setBio(existing.bio ?? "");
+      setImageUrl(existing.profile_image_url ?? "");
       setLoginPassword("");
       setLoginName("");
     }, "Profile restored.");
@@ -118,6 +106,18 @@ export default function ProfilePage() {
       profile_image_url: url,
     });
     setPlayer(updated);
+    setImageUrl(updated.profile_image_url ?? "");
+  }
+
+  function submitImageUrl(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      const url = imageUrl.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        throw new Error("Please enter an HTTP or HTTPS image URL.");
+      }
+      await saveImage(url);
+    }, "Profile picture saved.");
   }
 
   return (
@@ -125,7 +125,7 @@ export default function ProfilePage() {
       <h1 className="text-3xl font-bold text-blue-700">Your EndWord Profile</h1>
       {loading && <p>Loading your profile...</p>}
       {error && <p role="alert" className="text-red-700">{error}</p>}
-      {message && <p role="status" className="text-green-700">{message}</p>}
+      {message && <p role="status"><span className="text-black">Last activity: </span><span className="text-green-700">{message}</span></p>}
       {!loading && !player && <button className={button} onClick={() => { setLoading(true); setError(""); void initialize(); }}>Try again</button>}
       {player && (
         <>
@@ -145,7 +145,7 @@ export default function ProfilePage() {
                   <label htmlFor="login-name" className="block font-medium">Player name</label>
                   <input id="login-name" className={input} value={loginName} onChange={(e) => setLoginName(e.target.value)} autoComplete="username" required />
                   <label htmlFor="login-password" className="block font-medium">Password</label>
-                  <input id="login-password" type="password" className={input} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} autoComplete="current-password" required />
+                  <PasswordInput id="login-password" className={input} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} autoComplete="current-password" required />
                   <button className={button} disabled={busy}>Restore profile</button>
                 </form>
               </>
@@ -157,18 +157,9 @@ export default function ProfilePage() {
               <section className="space-y-3 border-t border-gray-300 pt-4">
                 <h2 className="text-xl font-semibold">Password</h2>
                 <p>Set a password to restore your profile on another device.</p>
-                <form onSubmit={submitPassword} className="space-y-2">
-                  {player.has_password && (
-                    <>
-                      <label htmlFor="current-password" className="block font-medium">Current password</label>
-                      <input id="current-password" type="password" className={input} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" required />
-                    </>
-                  )}
-                  <label htmlFor="password" className="block font-medium">{player.has_password ? "New password" : "Password"}</label>
-                  <input id="password" type="password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required />
-                  <p className="text-sm">Use 8 to 128 characters.</p>
-                  <button className={button} disabled={busy}>{player.has_password ? "Change password" : "Set password"}</button>
-                </form>
+                <Link href="/profile/password" className={`${button} inline-block`}>
+                  {player.has_password ? "Change Password" : "Set Password"}
+                </Link>
               </section>
               <section className="space-y-3 border-t border-gray-300 pt-4">
                 <h2 className="text-xl font-semibold">Bio line</h2>
@@ -188,13 +179,18 @@ export default function ProfilePage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={player.profile_image_url} alt="Your profile" className="h-28 w-28 rounded-full object-cover" referrerPolicy="no-referrer" />
             )}
-            <label htmlFor="picture" className="block font-medium">Upload a picture</label>
-            <input id="picture" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => {
+            <button type="button" className={button} disabled={busy} onClick={() => pictureInput.current?.click()}>Upload a picture</button>
+            <input ref={pictureInput} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
               if (file) void run(async () => saveImage(await uploadProfilePicture(file)), "Profile picture saved.");
             }} />
             <p className="text-sm">JPEG, PNG, or WebP, up to 10 MB. Uploaded pictures are public.</p>
+            <form onSubmit={submitImageUrl} className="space-y-2">
+              <label htmlFor="image-url" className="block font-medium">Or enter an image URL</label>
+              <input id="image-url" type="url" className={input} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://example.com/image.jpg" maxLength={2048} required />
+              <button className={button} disabled={busy}>Set</button>
+            </form>
             {player.profile_image_url && <div><button type="button" className={button} disabled={busy} onClick={() => void run(() => saveImage(null), "Profile picture cleared.")}>Remove picture</button></div>}
             <h3 className="font-semibold">Or choose a DiceBear avatar</h3>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
