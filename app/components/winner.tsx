@@ -6,6 +6,10 @@ import { type Game, type MoveResponse, playerRequest } from "@/lib/player-api";
 
 const STARTING_WORD_PATTERN = /^[a-z]{3,4}$/i;
 
+function secondsUntil(time: number): number {
+  return Math.max(Math.ceil((time - Date.now()) / 1000), 0);
+}
+
 export default function WinnerScreen({
   gameId,
   playerId,
@@ -23,14 +27,17 @@ export default function WinnerScreen({
   const [word, setWord] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(() => secondsUntil(expiresAt));
 
   // Absolute times, so visiting Help or Profile does not restart the countdown.
   useEffect(() => {
     const reveal = window.setTimeout(() => setChoosing(true), revealAt - Date.now());
     const expire = window.setTimeout(() => onDone(), expiresAt - Date.now());
+    const tick = window.setInterval(() => setSecondsLeft(secondsUntil(expiresAt)), 250);
     return () => {
       window.clearTimeout(reveal);
       window.clearTimeout(expire);
+      window.clearInterval(tick);
     };
   }, [revealAt, expiresAt, onDone]);
 
@@ -75,13 +82,18 @@ export default function WinnerScreen({
         spellCheck={false}
       />
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <button
-        type="submit"
-        className="rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-        disabled={submitting || !STARTING_WORD_PATTERN.test(word.trim())}
-      >
-        Submit
-      </button>
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          className="rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          disabled={submitting || !STARTING_WORD_PATTERN.test(word.trim())}
+        >
+          Submit
+        </button>
+        <p role="timer" className="text-2xl font-bold tabular-nums">
+          {secondsLeft} seconds left
+        </p>
+      </div>
     </form>
   );
 }

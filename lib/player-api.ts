@@ -14,6 +14,7 @@ export type Game = {
   last_player_id: string | null;
   winner_id: string | null;
   version: number;
+  move_count: number;
 };
 
 export type MoveResponse = {

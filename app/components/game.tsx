@@ -18,9 +18,10 @@ const BUTTON_CLASS =
   "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
 const POLL_INTERVAL_MS = 5000;
 const RESULT_DISPLAY_MS = 5000;
+const LENGTH_ERROR_MS = 3000;
 const WINNER_ANNOUNCEMENT_MS = 5000;
 // Matches the backend's window for the winner to choose a word.
-const WINNER_TIMEOUT_MS = 2 * 60 * 1000;
+const WINNER_TIMEOUT_MS = 60 * 1000;
 
 type Win = { gameId: number; revealAt: number; expiresAt: number };
 
@@ -44,6 +45,14 @@ function WordForm({
   const [message, setMessage] = useState("Add 1 to 3 letters to play next word.");
   const [submitting, setSubmitting] = useState(false);
   const [answered, setAnswered] = useState(false);
+  // Counts failed length checks so that each one restarts the error timer; 0 hides it.
+  const [lengthError, setLengthError] = useState(0);
+
+  useEffect(() => {
+    if (!lengthError) return;
+    const timer = window.setTimeout(() => setLengthError(0), LENGTH_ERROR_MS);
+    return () => window.clearTimeout(timer);
+  }, [lengthError]);
 
   useEffect(() => {
     if (!answered) return;
@@ -53,6 +62,12 @@ function WordForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    const addedLetters = word.trim().length - game.current_word.length;
+    if (addedLetters < 1 || addedLetters > 3) {
+      setLengthError((count) => count + 1);
+      return;
+    }
+    setLengthError(0);
     setSubmitting(true);
     try {
       const response = await playerRequest<MoveResponse>("/game/move", {
@@ -90,7 +105,11 @@ function WordForm({
         autoCorrect="off"
         spellCheck={false}
       />
-      <p role="status" className="text-sm">{message}</p>
+      {lengthError ? (
+        <p role="alert" className="text-sm text-red-600">Your word must be 1 to 3 letters longer.</p>
+      ) : (
+        <p role="status" className="text-sm">{message}</p>
+      )}
       <button
         type="submit"
         className={BUTTON_CLASS}
@@ -177,7 +196,11 @@ export default function GameBoard() {
       {view.state === "ready" &&
         (playing || view.game.status === "active" ? (
           <>
-            <h1 className="text-xl font-semibold">Current Word:</h1>
+            <h1 className="text-xl font-semibold">
+              {view.game.move_count === 0
+                ? `Starting Word, Game: ${view.game.game_id}`
+                : `Word: #${view.game.move_count}, Game: ${view.game.game_id}`}
+            </h1>
             <p className="text-4xl font-bold break-all">{view.game.current_word}</p>
             {playing ? (
               <WordForm
