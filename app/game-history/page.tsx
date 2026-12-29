@@ -27,7 +27,7 @@ async function findGame(gameId: number | null): Promise<Game> {
   return game;
 }
 
-function GameHistory({ gameId }: { gameId: number | null }) {
+function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/" | "/archive" }) {
   const [view, setView] = useState<View>({ state: "loading" });
 
   useEffect(() => {
@@ -88,7 +88,7 @@ function GameHistory({ gameId }: { gameId: number | null }) {
         </ol>
       )}
       <Link
-        href="/"
+        href={backHref}
         className="rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
       >
         Back
@@ -98,8 +98,10 @@ function GameHistory({ gameId }: { gameId: number | null }) {
 }
 
 function RequestedGameHistory() {
-  const gameId = Number(useSearchParams().get("game")) || null;
-  return <GameHistory key={gameId} gameId={gameId} />;
+  const searchParams = useSearchParams();
+  const gameId = Number(searchParams.get("game")) || null;
+  const backHref = searchParams.get("from") === "archive" ? "/archive" : "/";
+  return <GameHistory key={gameId} gameId={gameId} backHref={backHref} />;
 }
 
 export default function GameHistoryPage() {

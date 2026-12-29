@@ -14,6 +14,7 @@ export type Game = {
   starting_player_name: string | null;
   current_word: string;
   last_player_name: string | null;
+  winner_name: string | null;
   version: number;
   move_count: number;
   // Relative to the player whose ID was sent with the request.
