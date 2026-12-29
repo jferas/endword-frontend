@@ -78,8 +78,13 @@ export function loadCurrentGame(playerId?: string): Promise<Game> {
   });
 }
 
-export function loadGameMoves(): Promise<GameMove[]> {
-  return apiRequest<GameMove[]>("/game/moves", { cache: "no-store" });
+export function loadGameMoves(gameId: number): Promise<GameMove[]> {
+  return apiRequest<GameMove[]>(`/game/moves?game_id=${gameId}`, { cache: "no-store" });
+}
+
+// Completed games only, newest first.
+export function loadCompletedGames(): Promise<Game[]> {
+  return apiRequest<Game[]>("/game/history", { cache: "no-store" });
 }
 
 export async function loadPlayer(): Promise<Player> {

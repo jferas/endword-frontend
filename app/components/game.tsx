@@ -236,7 +236,12 @@ export default function GameBoard() {
             )}
           </>
         ) : (
-          <p className="text-xl font-semibold">Awaiting Next Game</p>
+          <>
+            <p className="text-xl font-semibold">Awaiting Next Game</p>
+            <Link href={`/game-history?game=${view.game.game_id}`} className={BUTTON_CLASS}>
+              Last Game History
+            </Link>
+          </>
         ))}
     </main>
   );

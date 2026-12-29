@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 import {
   type Game,
   type GameMove,
+  loadCompletedGames,
   loadCurrentGame,
   loadGameMoves,
   SYSTEM_PLAYER_NAME,
@@ -16,7 +18,16 @@ type View =
   | { state: "error"; message: string }
   | { state: "ready"; game: Game; moves: GameMove[] };
 
-export default function GameHistoryPage() {
+// Without a game ID, shows the current game.
+async function findGame(gameId: number | null): Promise<Game> {
+  const current = await loadCurrentGame();
+  if (gameId === null || current.game_id === gameId) return current;
+  const game = (await loadCompletedGames()).find((past) => past.game_id === gameId);
+  if (!game) throw new Error("That game's history is not available.");
+  return game;
+}
+
+function GameHistory({ gameId }: { gameId: number | null }) {
   const [view, setView] = useState<View>({ state: "loading" });
 
   useEffect(() => {
@@ -24,15 +35,11 @@ export default function GameHistoryPage() {
 
     async function load() {
       try {
-        const game = await loadCurrentGame();
-        const moves = await loadGameMoves();
+        const game = await findGame(gameId);
+        const moves = await loadGameMoves(game.game_id);
         if (!cancelled) {
-          setView({
-            state: "ready",
-            game,
-            // The backend lists newest first; a new game may also have started in between.
-            moves: moves.filter((move) => move.game_id === game.game_id).reverse(),
-          });
+          // The backend lists newest first.
+          setView({ state: "ready", game, moves: moves.reverse() });
         }
       } catch (error) {
         if (!cancelled) {
@@ -48,7 +55,7 @@ export default function GameHistoryPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [gameId]);
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-4">
@@ -87,5 +94,18 @@ export default function GameHistoryPage() {
         Back
       </Link>
     </main>
+  );
+}
+
+function RequestedGameHistory() {
+  const gameId = Number(useSearchParams().get("game")) || null;
+  return <GameHistory key={gameId} gameId={gameId} />;
+}
+
+export default function GameHistoryPage() {
+  return (
+    <Suspense>
+      <RequestedGameHistory />
+    </Suspense>
   );
 }
