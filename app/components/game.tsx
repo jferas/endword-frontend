@@ -16,7 +16,7 @@ import WinnerScreen from "./winner";
 
 const BUTTON_CLASS =
   "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
-const POLL_INTERVAL_MS = 5000;
+const POLL_INTERVAL_MS = 2000;
 const RESULT_DISPLAY_MS = 5000;
 const LENGTH_ERROR_MS = 3000;
 const WINNER_ANNOUNCEMENT_MS = 5000;
@@ -146,14 +146,19 @@ export default function GameBoard() {
     }
   }
 
-  // Polls only while there is no word input or winner screen.
+  // Polls only while the page is visible and there is no word input or winner screen.
   useEffect(() => {
     if (playing || win) return;
     let cancelled = false;
+    let busy = false;
     let timer: number | undefined;
     let player: Player | null = null;
 
+    // Stops rescheduling while hidden; the visibilitychange listener restarts it.
     async function poll() {
+      if (busy || document.hidden) return;
+      busy = true;
+      window.clearTimeout(timer);
       try {
         if (!player) {
           player = await loadPlayer();
@@ -169,13 +174,16 @@ export default function GameBoard() {
           });
         }
       }
+      busy = false;
       if (!cancelled) timer = window.setTimeout(poll, POLL_INTERVAL_MS);
     }
 
     void poll();
+    document.addEventListener("visibilitychange", poll);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", poll);
     };
   }, [playing, win]);
 
