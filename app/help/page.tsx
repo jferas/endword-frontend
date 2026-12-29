@@ -26,9 +26,9 @@ export default function HelpPage() {
           cannot be extended with one to three letters.
         </li>
         <li>
-          <strong>Start the next game.</strong> The winner has two minutes to
+          <strong>Start the next game.</strong> The winner has one minute to
           choose a short starting word (three or four letters). Otherwise <strong>EndWord</strong> will automatically
-          select a random word. There will always be a another game to play.
+          select a random word. There will always be another game to play.
         </li>
       </ol>
       <p>
