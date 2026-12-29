@@ -7,21 +7,27 @@ export type Player = {
   profile_image_url: string | null;
 };
 
+export type Game = {
+  status: "active" | "awaiting_next_word" | "completed";
+  current_word: string;
+  last_player_id: string | null;
+  version: number;
+};
+
+export type MoveResponse = {
+  accepted: boolean;
+  message: string;
+  game: Game;
+};
+
 const PLAYER_ID_KEY = "endword_player_id";
 
-export async function playerRequest<T>(
-  path: string,
-  body: Record<string, string | null>,
-): Promise<T> {
+async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiUrl) {
     throw new Error("The player API is not configured. Set NEXT_PUBLIC_API_URL.");
   }
-  const response = await fetch(`${apiUrl.replace(/\/$/, "")}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const response = await fetch(`${apiUrl.replace(/\/$/, "")}${path}`, init);
   if (!response.ok) {
     const data: unknown = await response.json().catch(() => null);
     if (typeof data === "object" && data !== null && "error" in data) {
@@ -36,6 +42,21 @@ export async function playerRequest<T>(
   return response.json() as Promise<T>;
 }
 
+export function playerRequest<T>(
+  path: string,
+  body: Record<string, string | number | null>,
+): Promise<T> {
+  return apiRequest<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function loadCurrentGame(): Promise<Game> {
+  return apiRequest<Game>("/game/current", { cache: "no-store" });
+}
+
 export async function loadPlayer(): Promise<Player> {
   let playerId = localStorage.getItem(PLAYER_ID_KEY);
   if (!playerId) {
@@ -47,4 +68,16 @@ export async function loadPlayer(): Promise<Player> {
 
 export function rememberPlayer(player: Player): void {
   localStorage.setItem(PLAYER_ID_KEY, player.player_id);
+}
+
+// Stores every response field as "endword_<field>"; null fields are removed.
+export function savePlayer(player: Player): void {
+  for (const [field, value] of Object.entries(player)) {
+    const key = field === "player_id" ? PLAYER_ID_KEY : `endword_${field}`;
+    if (value === null) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, String(value));
+    }
+  }
 }

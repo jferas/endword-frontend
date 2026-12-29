@@ -1,0 +1,167 @@
+"use client";
+
+import { type FormEvent, useCallback, useEffect, useState } from "react";
+
+import {
+  type Game,
+  loadCurrentGame,
+  loadPlayer,
+  type MoveResponse,
+  type Player,
+  playerRequest,
+  savePlayer,
+} from "@/lib/player-api";
+
+const BUTTON_CLASS =
+  "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+const POLL_INTERVAL_MS = 5000;
+const RESULT_DISPLAY_MS = 5000;
+
+type View =
+  | { state: "loading" }
+  | { state: "error"; message: string }
+  | { state: "ready"; game: Game; playerId: string };
+
+function WordForm({
+  game,
+  playerId,
+  onGameChange,
+  onDone,
+}: {
+  game: Game;
+  playerId: string;
+  onGameChange: (game: Game) => void;
+  onDone: () => void;
+}) {
+  const [word, setWord] = useState(game.current_word);
+  const [message, setMessage] = useState("Add 1 to 3 letters to play next word.");
+  const [submitting, setSubmitting] = useState(false);
+  const [answered, setAnswered] = useState(false);
+
+  useEffect(() => {
+    if (!answered) return;
+    const timer = window.setTimeout(onDone, RESULT_DISPLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [answered, onDone]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      const response = await playerRequest<MoveResponse>("/game/move", {
+        player_id: playerId,
+        proposed_word: word,
+        expected_version: game.version,
+      });
+      onGameChange(response.game);
+      setMessage(response.accepted ? "Submission Accepted" : response.message);
+    } catch (error) {
+      const latest = await loadCurrentGame().catch(() => null);
+      if (latest && (latest.version !== game.version || latest.current_word !== game.current_word)) {
+        onGameChange(latest);
+        setMessage("The word changed before yours arrived. Here is the new one.");
+      } else {
+        setMessage(error instanceof Error ? error.message : "Unable to submit the word.");
+      }
+    } finally {
+      setSubmitting(false);
+      setAnswered(true);
+    }
+  }
+
+  return (
+    <form className="flex flex-col items-center gap-3" onSubmit={submit}>
+      <input
+        aria-label="Next word"
+        className="rounded border border-gray-400 px-3 py-2 text-center text-2xl"
+        value={word}
+        onChange={(event) => setWord(event.target.value)}
+        maxLength={64}
+        disabled={answered}
+        autoFocus
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+      <p role="status" className="text-sm">{message}</p>
+      <button
+        type="submit"
+        className={BUTTON_CLASS}
+        disabled={submitting || answered || !word.trim()}
+      >
+        Submit
+      </button>
+    </form>
+  );
+}
+
+export default function GameBoard() {
+  const [view, setView] = useState<View>({ state: "loading" });
+  const [playing, setPlaying] = useState(false);
+  const stopPlaying = useCallback(() => setPlaying(false), []);
+
+  // Polls only while the word input is hidden.
+  useEffect(() => {
+    if (playing) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    let player: Player | null = null;
+
+    async function poll() {
+      try {
+        if (!player) {
+          player = await loadPlayer();
+          savePlayer(player);
+        }
+        const game = await loadCurrentGame();
+        if (!cancelled) setView({ state: "ready", game, playerId: player.player_id });
+      } catch (error) {
+        if (!cancelled) {
+          setView({
+            state: "error",
+            message: error instanceof Error ? error.message : "Unable to load the game.",
+          });
+        }
+      }
+      if (!cancelled) timer = window.setTimeout(poll, POLL_INTERVAL_MS);
+    }
+
+    void poll();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [playing]);
+
+  return (
+    <main className="flex flex-1 flex-col items-center gap-4 px-6 py-10 text-center">
+      {view.state === "loading" && <p role="status">Loading...</p>}
+      {view.state === "error" && (
+        <p role="alert" className="text-red-600">{view.message}</p>
+      )}
+      {view.state === "ready" &&
+        (playing || view.game.status === "active" ? (
+          <>
+            <h1 className="text-xl font-semibold">Current Word:</h1>
+            <p className="text-4xl font-bold break-all">{view.game.current_word}</p>
+            {playing ? (
+              <WordForm
+                game={view.game}
+                playerId={view.playerId}
+                onGameChange={(game) => setView({ ...view, game })}
+                onDone={stopPlaying}
+              />
+            ) : view.game.last_player_id === view.playerId ? (
+              <p>Awaiting Next Player</p>
+            ) : (
+              <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
+                Play Next Word
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-xl font-semibold">Awaiting Next Game</p>
+        ))}
+    </main>
+  );
+}
