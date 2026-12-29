@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
   type Player,
   playerRequest,
   savePlayer,
+  SYSTEM_PLAYER_NAME,
 } from "@/lib/player-api";
 
 import WinnerScreen from "./winner";
@@ -210,6 +212,7 @@ export default function GameBoard() {
                 : `Word: #${view.game.move_count}, Game: ${view.game.game_id}`}
             </h1>
             <p className="text-4xl font-bold break-all">{view.game.current_word}</p>
+            <p className="text-sm">Played by: {view.game.last_player_name ?? SYSTEM_PLAYER_NAME}</p>
             {playing ? (
               <WordForm
                 game={view.game}
@@ -217,12 +220,19 @@ export default function GameBoard() {
                 onGameChange={(game) => updateGame(game, view.playerId)}
                 onDone={stopPlaying}
               />
-            ) : view.game.last_player_id === view.playerId ? (
-              <p>Awaiting Next Player</p>
             ) : (
-              <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
-                Play Next Word
-              </button>
+              <>
+                {view.game.last_player_id === view.playerId ? (
+                  <p>Awaiting Next Player</p>
+                ) : (
+                  <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
+                    Play Next Word
+                  </button>
+                )}
+                <Link href="/game-history" className={BUTTON_CLASS}>
+                  Show Game History
+                </Link>
+              </>
             )}
           </>
         ) : (

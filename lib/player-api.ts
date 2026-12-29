@@ -10,12 +10,26 @@ export type Player = {
 export type Game = {
   game_id: number;
   status: "active" | "awaiting_next_word" | "completed";
+  starting_word: string;
+  starting_player_name: string | null;
   current_word: string;
   last_player_id: string | null;
+  last_player_name: string | null;
   winner_id: string | null;
   version: number;
   move_count: number;
 };
+
+export type GameMove = {
+  move_id: string;
+  game_id: number;
+  player_name: string;
+  new_word: string;
+  version: number;
+};
+
+// Shown where a word was chosen by the game rather than a player.
+export const SYSTEM_PLAYER_NAME = "EndWord Chosen";
 
 export type MoveResponse = {
   accepted: boolean;
@@ -58,6 +72,10 @@ export function playerRequest<T>(
 
 export function loadCurrentGame(): Promise<Game> {
   return apiRequest<Game>("/game/current", { cache: "no-store" });
+}
+
+export function loadGameMoves(): Promise<GameMove[]> {
+  return apiRequest<GameMove[]>("/game/moves", { cache: "no-store" });
 }
 
 export async function loadPlayer(): Promise<Player> {
