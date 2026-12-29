@@ -12,10 +12,17 @@ import {
   savePlayer,
 } from "@/lib/player-api";
 
+import WinnerScreen from "./winner";
+
 const BUTTON_CLASS =
   "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
 const POLL_INTERVAL_MS = 5000;
 const RESULT_DISPLAY_MS = 5000;
+const WINNER_ANNOUNCEMENT_MS = 5000;
+// Matches the backend's window for the winner to choose a word.
+const WINNER_TIMEOUT_MS = 2 * 60 * 1000;
+
+type Win = { gameId: number; revealAt: number; expiresAt: number };
 
 type View =
   | { state: "loading" }
@@ -99,10 +106,30 @@ export default function GameBoard() {
   const [view, setView] = useState<View>({ state: "loading" });
   const [playing, setPlaying] = useState(false);
   const stopPlaying = useCallback(() => setPlaying(false), []);
+  const [win, setWin] = useState<Win | null>(null);
+  const finishWin = useCallback((game?: Game) => {
+    setWin(null);
+    if (game) {
+      setView((current) => (current.state === "ready" ? { ...current, game } : current));
+    }
+  }, []);
 
-  // Polls only while the word input is hidden.
+  function updateGame(game: Game, playerId: string) {
+    setView({ state: "ready", game, playerId });
+    if (game.status === "awaiting_next_word" && game.winner_id === playerId) {
+      const now = Date.now();
+      setPlaying(false);
+      setWin({
+        gameId: game.game_id,
+        revealAt: now + WINNER_ANNOUNCEMENT_MS,
+        expiresAt: now + WINNER_TIMEOUT_MS,
+      });
+    }
+  }
+
+  // Polls only while there is no word input or winner screen.
   useEffect(() => {
-    if (playing) return;
+    if (playing || win) return;
     let cancelled = false;
     let timer: number | undefined;
     let player: Player | null = null;
@@ -131,7 +158,15 @@ export default function GameBoard() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [playing]);
+  }, [playing, win]);
+
+  if (win && view.state === "ready") {
+    return (
+      <main className="flex flex-1 flex-col items-center gap-4 px-6 py-10 text-center">
+        <WinnerScreen {...win} playerId={view.playerId} onDone={finishWin} />
+      </main>
+    );
+  }
 
   return (
     <main className="flex flex-1 flex-col items-center gap-4 px-6 py-10 text-center">
@@ -148,7 +183,7 @@ export default function GameBoard() {
               <WordForm
                 game={view.game}
                 playerId={view.playerId}
-                onGameChange={(game) => setView({ ...view, game })}
+                onGameChange={(game) => updateGame(game, view.playerId)}
                 onDone={stopPlaying}
               />
             ) : view.game.last_player_id === view.playerId ? (

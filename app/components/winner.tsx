@@ -1,0 +1,87 @@
+"use client";
+
+import { type FormEvent, useEffect, useState } from "react";
+
+import { type Game, type MoveResponse, playerRequest } from "@/lib/player-api";
+
+const STARTING_WORD_PATTERN = /^[a-z]{3,4}$/i;
+
+export default function WinnerScreen({
+  gameId,
+  playerId,
+  revealAt,
+  expiresAt,
+  onDone,
+}: {
+  gameId: number;
+  playerId: string;
+  revealAt: number;
+  expiresAt: number;
+  onDone: (game?: Game) => void;
+}) {
+  const [choosing, setChoosing] = useState(false);
+  const [word, setWord] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Absolute times, so visiting Help or Profile does not restart the countdown.
+  useEffect(() => {
+    const reveal = window.setTimeout(() => setChoosing(true), revealAt - Date.now());
+    const expire = window.setTimeout(() => onDone(), expiresAt - Date.now());
+    return () => {
+      window.clearTimeout(reveal);
+      window.clearTimeout(expire);
+    };
+  }, [revealAt, expiresAt, onDone]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
+    try {
+      const response = await playerRequest<MoveResponse>("/game/next-word", {
+        player_id: playerId,
+        starting_word: word.trim(),
+      });
+      onDone(response.game);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to submit the word.");
+      setSubmitting(false);
+    }
+  }
+
+  if (!choosing) {
+    return (
+      <p role="status" className="text-3xl font-bold sm:text-4xl">
+        You are the winner of EndWord Game #{gameId} 🎆
+      </p>
+    );
+  }
+
+  return (
+    <form className="flex flex-col items-center gap-3" onSubmit={submit}>
+      <label htmlFor="starting-word">
+        Select the starting word of 3 or 4 letters for the next game
+      </label>
+      <input
+        id="starting-word"
+        className="rounded border border-gray-400 px-3 py-2 text-center text-2xl"
+        value={word}
+        onChange={(event) => setWord(event.target.value)}
+        maxLength={4}
+        autoFocus
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <button
+        type="submit"
+        className="rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        disabled={submitting || !STARTING_WORD_PATTERN.test(word.trim())}
+      >
+        Submit
+      </button>
+    </form>
+  );
+}

@@ -8,9 +8,11 @@ export type Player = {
 };
 
 export type Game = {
+  game_id: number;
   status: "active" | "awaiting_next_word" | "completed";
   current_word: string;
   last_player_id: string | null;
+  winner_id: string | null;
   version: number;
 };
 
