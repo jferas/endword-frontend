@@ -30,7 +30,7 @@ type Win = { gameId: number; revealAt: number; expiresAt: number };
 type View =
   | { state: "loading" }
   | { state: "error"; message: string }
-  | { state: "ready"; game: Game; playerId: string };
+  | { state: "ready"; game: Game; playerId: string; playerName: string };
 
 function WordForm({
   game,
@@ -135,8 +135,8 @@ export default function GameBoard() {
     }
   }, []);
 
-  function updateGame(game: Game, playerId: string) {
-    setView({ state: "ready", game, playerId });
+  function updateGame(game: Game) {
+    setView((current) => (current.state === "ready" ? { ...current, game } : current));
     if (game.status === "awaiting_next_word" && game.is_winner) {
       const now = Date.now();
       setPlaying(false);
@@ -167,7 +167,14 @@ export default function GameBoard() {
           savePlayer(player);
         }
         const game = await loadCurrentGame(player.player_id);
-        if (!cancelled) setView({ state: "ready", game, playerId: player.player_id });
+        if (!cancelled) {
+          setView({
+            state: "ready",
+            game,
+            playerId: player.player_id,
+            playerName: player.player_name,
+          });
+        }
       } catch (error) {
         if (!cancelled) {
           setView({
@@ -217,7 +224,7 @@ export default function GameBoard() {
               <WordForm
                 game={view.game}
                 playerId={view.playerId}
-                onGameChange={(game) => updateGame(game, view.playerId)}
+                onGameChange={updateGame}
                 onDone={stopPlaying}
               />
             ) : (
@@ -232,12 +239,18 @@ export default function GameBoard() {
                 <Link href="/game-history" className={BUTTON_CLASS}>
                   Show Game History
                 </Link>
+                <p className="text-sm">Playing as: {view.playerName}</p>
               </>
             )}
           </>
         ) : (
           <>
             <p className="text-xl font-semibold">Awaiting Next Game</p>
+            {!view.game.is_winner && (
+              <p className="break-all">
+                {view.game.winner_name} won with the word: <strong>{view.game.current_word}</strong>
+              </p>
+            )}
             <Link href={`/game-history?game=${view.game.game_id}`} className={BUTTON_CLASS}>
               Last Game History
             </Link>
