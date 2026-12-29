@@ -80,7 +80,7 @@ function WordForm({
       onGameChange(response.game);
       setMessage(response.accepted ? "Submission Accepted" : response.message);
     } catch (error) {
-      const latest = await loadCurrentGame().catch(() => null);
+      const latest = await loadCurrentGame(playerId).catch(() => null);
       if (latest && (latest.version !== game.version || latest.current_word !== game.current_word)) {
         onGameChange(latest);
         setMessage("The word changed before yours arrived. Here is the new one.");
@@ -137,7 +137,7 @@ export default function GameBoard() {
 
   function updateGame(game: Game, playerId: string) {
     setView({ state: "ready", game, playerId });
-    if (game.status === "awaiting_next_word" && game.winner_id === playerId) {
+    if (game.status === "awaiting_next_word" && game.is_winner) {
       const now = Date.now();
       setPlaying(false);
       setWin({
@@ -166,7 +166,7 @@ export default function GameBoard() {
           player = await loadPlayer();
           savePlayer(player);
         }
-        const game = await loadCurrentGame();
+        const game = await loadCurrentGame(player.player_id);
         if (!cancelled) setView({ state: "ready", game, playerId: player.player_id });
       } catch (error) {
         if (!cancelled) {
@@ -222,7 +222,7 @@ export default function GameBoard() {
               />
             ) : (
               <>
-                {view.game.last_player_id === view.playerId ? (
+                {view.game.is_last_player ? (
                   <p>Awaiting Next Player</p>
                 ) : (
                   <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>

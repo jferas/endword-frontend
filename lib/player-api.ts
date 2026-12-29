@@ -13,11 +13,12 @@ export type Game = {
   starting_word: string;
   starting_player_name: string | null;
   current_word: string;
-  last_player_id: string | null;
   last_player_name: string | null;
-  winner_id: string | null;
   version: number;
   move_count: number;
+  // Relative to the player whose ID was sent with the request.
+  is_last_player: boolean;
+  is_winner: boolean;
 };
 
 export type GameMove = {
@@ -70,8 +71,11 @@ export function playerRequest<T>(
   });
 }
 
-export function loadCurrentGame(): Promise<Game> {
-  return apiRequest<Game>("/game/current", { cache: "no-store" });
+export function loadCurrentGame(playerId?: string): Promise<Game> {
+  return apiRequest<Game>("/game/current", {
+    cache: "no-store",
+    headers: playerId ? { "X-Player-ID": playerId } : undefined,
+  });
 }
 
 export function loadGameMoves(): Promise<GameMove[]> {
