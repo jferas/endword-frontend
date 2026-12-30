@@ -50,6 +50,11 @@ export default function WinnerScreen({
         player_id: playerId,
         starting_word: word.trim(),
       });
+      if (!response.accepted) {
+        setError(response.message);
+        setSubmitting(false);
+        return;
+      }
       onDone(response.game);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to submit the word.");
