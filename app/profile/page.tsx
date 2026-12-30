@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { loadPlayer, playerRequest, rememberPlayer, type Player } from "@/lib/player-api";
+import { loadPlayer, playerRequest, rememberPlayer, savePlayer, type Player } from "@/lib/player-api";
 import { uploadProfilePicture } from "@/lib/profile-pic-upload";
 import PasswordInput from "../components/PasswordInput";
 
@@ -28,6 +28,7 @@ export default function ProfilePage() {
     return loadPlayer()
       .then((current) => {
         setPlayer(current);
+        setName(current.player_type === "anonymous" ? "" : current.player_name);
         setBio(current.bio ?? "");
         setImageUrl(current.profile_image_url ?? "");
         setAvatarSeed(crypto.randomUUID());
@@ -65,8 +66,9 @@ export default function ProfilePage() {
         player_id: player.player_id,
         player_name: name.trim(),
       });
+      savePlayer(updated);
       setPlayer(updated);
-      setName("");
+      setName(updated.player_name);
     }, "Name saved.");
   }
 
@@ -92,6 +94,7 @@ export default function ProfilePage() {
       });
       rememberPlayer(existing);
       setPlayer(existing);
+      setName(existing.player_name);
       setBio(existing.bio ?? "");
       setImageUrl(existing.profile_image_url ?? "");
       setLoginPassword("");
@@ -132,24 +135,26 @@ export default function ProfilePage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">Player name</h2>
             {player.player_type === "anonymous" ? (
-              <>
-                <p>Choose a name to save a bio and set a password. Names cannot be changed later.</p>
-                <form onSubmit={submitName} className="space-y-2">
-                  <label htmlFor="name" className="block font-medium">Name</label>
-                  <input id="name" className={input} value={name} onChange={(e) => setName(e.target.value)} maxLength={32} required />
-                  <button className={button} disabled={busy}>Set name</button>
-                </form>
-                <form onSubmit={submitLogin} className="space-y-2 border-t border-gray-300 pt-4">
-                  <h3 className="font-semibold">Already have an account?</h3>
-                  <p>Restoring replaces this device&apos;s anonymous profile.</p>
-                  <label htmlFor="login-name" className="block font-medium">Player name</label>
-                  <input id="login-name" className={input} value={loginName} onChange={(e) => setLoginName(e.target.value)} autoComplete="username" required />
-                  <label htmlFor="login-password" className="block font-medium">Password</label>
-                  <PasswordInput id="login-password" className={input} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} autoComplete="current-password" required />
-                  <button className={button} disabled={busy}>Restore profile</button>
-                </form>
-              </>
-            ) : <p>{player.player_name}</p>}
+              <p>Choose a name to save a bio and set a password.</p>
+            ) : (
+              <p>Game moves show your current name. Use your new name to restore your profile.</p>
+            )}
+            <form onSubmit={submitName} className="space-y-2">
+              <label htmlFor="name" className="block font-medium">Name</label>
+              <input id="name" className={input} value={name} onChange={(e) => setName(e.target.value)} maxLength={32} required />
+              <button className={button} disabled={busy}>{player.player_type === "anonymous" ? "Set name" : "Save name"}</button>
+            </form>
+            {player.player_type === "anonymous" && (
+              <form onSubmit={submitLogin} className="space-y-2 border-t border-gray-300 pt-4">
+                <h3 className="font-semibold">Already have an account?</h3>
+                <p>Restoring replaces this device&apos;s anonymous profile.</p>
+                <label htmlFor="login-name" className="block font-medium">Player name</label>
+                <input id="login-name" className={input} value={loginName} onChange={(e) => setLoginName(e.target.value)} autoComplete="username" required />
+                <label htmlFor="login-password" className="block font-medium">Password</label>
+                <PasswordInput id="login-password" className={input} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} autoComplete="current-password" required />
+                <button className={button} disabled={busy}>Restore profile</button>
+              </form>
+            )}
           </section>
 
           {player.player_type !== "anonymous" && (
