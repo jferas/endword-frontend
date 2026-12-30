@@ -64,9 +64,18 @@ export default function WinnerScreen({
 
   if (!choosing) {
     return (
-      <p role="status" className="text-3xl font-bold sm:text-4xl">
-        You are the winner of EndWord Game #{gameId} 🎆
-      </p>
+      <>
+        <div className="winner-fireworks" aria-hidden="true">
+          <span className="winner-firework" />
+          <span className="winner-firework" />
+          <span className="winner-firework" />
+          <span className="winner-firework" />
+          <span className="winner-firework" />
+        </div>
+        <p role="status" className="text-3xl font-bold sm:text-4xl">
+          You are the winner of EndWord Game #{gameId} 🎆
+        </p>
+      </>
     );
   }
 

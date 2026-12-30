@@ -112,13 +112,21 @@ function WordForm({
       ) : (
         <p role="status" className="text-sm">{message}</p>
       )}
-      <button
-        type="submit"
-        className={BUTTON_CLASS}
-        disabled={submitting || answered || !word.trim()}
-      >
-        Submit
-      </button>
+      {game.successor_count !== undefined && (
+        <p className="text-sm">There are {game.successor_count} possible words</p>
+      )}
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          className={BUTTON_CLASS}
+          disabled={submitting || answered || !word.trim()}
+        >
+          Submit
+        </button>
+        <button type="button" className={BUTTON_CLASS} disabled={submitting} onClick={onDone}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }
@@ -205,7 +213,7 @@ export default function GameBoard() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center gap-4 px-6 py-10 text-center">
+    <main className={`flex flex-1 flex-col items-center px-6 pb-10 text-center ${playing ? "gap-2 pt-4" : "gap-4 pt-10"}`}>
       {view.state === "loading" && <p role="status">Loading...</p>}
       {view.state === "error" && (
         <p role="alert" className="text-red-600">{view.message}</p>

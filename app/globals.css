@@ -17,3 +17,47 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.winner-fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.winner-firework {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  background: #fbbf24;
+  box-shadow:
+    0 -60px #ef4444, 30px -52px #fbbf24, 52px -30px #3b82f6,
+    60px 0 #ec4899, 52px 30px #f97316, 30px 52px #22c55e,
+    0 60px #eab308, -30px 52px #a855f7, -52px 30px #3b82f6,
+    -60px 0 #ef4444, -52px -30px #22c55e, -30px -52px #ec4899,
+    0 -34px #f97316, 29px -17px #22c55e, 29px 17px #a855f7,
+    0 34px #3b82f6, -29px 17px #fbbf24, -29px -17px #ef4444;
+  animation: firework-burst 2.4s ease-out infinite;
+}
+
+.winner-firework:nth-child(1) { top: 20%; left: 18%; }
+.winner-firework:nth-child(2) { top: 30%; left: 82%; animation-delay: 0.45s; }
+.winner-firework:nth-child(3) { top: 57%; left: 25%; animation-delay: 0.9s; }
+.winner-firework:nth-child(4) { top: 64%; left: 76%; animation-delay: 1.35s; }
+.winner-firework:nth-child(5) { top: 80%; left: 50%; animation-delay: 1.8s; }
+
+@keyframes firework-burst {
+  0% { opacity: 0; transform: scale(0.1); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-fireworks {
+    display: none;
+  }
+}
