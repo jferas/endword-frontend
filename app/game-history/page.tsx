@@ -71,17 +71,22 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
           {[
             {
               key: "start",
+              number: 0,
               player: view.game.starting_player_name ?? SYSTEM_PLAYER_NAME,
               word: view.game.starting_word,
             },
             ...view.moves.map((move) => ({
               key: move.move_id,
+              number: move.version,
               player: move.player_name,
               word: move.new_word,
             })),
           ].map((entry) => (
             <li key={entry.key} className="flex justify-between gap-4 px-3 py-2">
-              <span>{entry.player}</span>
+              <span className="flex min-w-0 items-baseline gap-3">
+                <span className="w-8 shrink-0 text-right tabular-nums">{entry.number}</span>
+                <span className="break-all">{entry.player}</span>
+              </span>
               <span className="font-semibold break-all">{entry.word}</span>
             </li>
           ))}
