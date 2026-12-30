@@ -13,10 +13,10 @@ export default function HelpPage() {
           same shared word.
         </li>
         <li>
-          <strong>Build a new word.</strong> Add one to three letters anywhere,
-          keeping the existing letters in order. You may first delete one
-          letter, but the new word must still be longer, so you must then add
-          two or three letters. The remaining letters must stay in order, and
+          <strong>Build a new word.</strong> Make a longer word.
+          You can add one to three letters anywhere in the word.
+          You can also choose to delete one letter before adding new
+          letters, but your new word must be longer than the original, and
           the result must be in the dictionary. For example, turn &quot;cat&quot;
           into &quot;coat&quot;, or delete the &quot;c&quot; and add
           &quot;b&quot; and &quot;o&quot; to make &quot;boat&quot;.
