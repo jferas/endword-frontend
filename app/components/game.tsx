@@ -250,7 +250,7 @@ export default function GameBoard() {
                     <p>Awaiting Next Player</p>
                     {view.game.successor_count !== undefined && (
                       <p className="text-sm">
-                        There are {view.game.successor_count} words that could be played by the next player.
+                        There are {view.game.successor_count} possible words that they could play.
                       </p>
                     )}
                   </>
