@@ -13,9 +13,13 @@ export default function HelpPage() {
           same shared word.
         </li>
         <li>
-          <strong>Build a new word.</strong> Add one to three letters, keeping
-          the existing letters in order. For example, turn &quot;cat&quot; into
-          &quot;catty&quot; or &quot;coat&quot;.
+          <strong>Build a new word.</strong> Add one to three letters anywhere,
+          keeping the existing letters in order. You may first delete one
+          letter, but the new word must still be longer, so you must then add
+          two or three letters. The remaining letters must stay in order, and
+          the result must be in the dictionary. For example, turn &quot;cat&quot;
+          into &quot;coat&quot;, or delete the &quot;c&quot; and add
+          &quot;b&quot; and &quot;o&quot; to make &quot;boat&quot;.
         </li>
         <li>
           <strong>Take turns.</strong> Another player must play before you can
@@ -23,7 +27,7 @@ export default function HelpPage() {
         </li>
         <li>
           <strong>Try to make the EndWord.</strong> The goal is a word that
-          cannot be extended with one to three letters.
+          cannot be extended, even by first deleting one letter.
         </li>
         <li>
           <strong>Start the next game.</strong> The winner has one minute to
