@@ -25,7 +25,13 @@ const WINNER_ANNOUNCEMENT_MS = 5000;
 // Matches the backend's window for the winner to choose a word.
 const WINNER_TIMEOUT_MS = 60 * 1000;
 
-type Win = { gameId: number; revealAt: number; expiresAt: number };
+type Win = {
+  gameId: number;
+  winningWord: string;
+  moveCount: number;
+  revealAt: number;
+  expiresAt: number;
+};
 
 type View =
   | { state: "loading" }
@@ -150,6 +156,8 @@ export default function GameBoard() {
       setPlaying(false);
       setWin({
         gameId: game.game_id,
+        winningWord: game.current_word,
+        moveCount: game.move_count,
         revealAt: now + WINNER_ANNOUNCEMENT_MS,
         expiresAt: now + WINNER_TIMEOUT_MS,
       });
@@ -238,7 +246,14 @@ export default function GameBoard() {
             ) : (
               <>
                 {view.game.is_last_player ? (
-                  <p>Awaiting Next Player</p>
+                  <>
+                    <p>Awaiting Next Player</p>
+                    {view.game.successor_count !== undefined && (
+                      <p className="text-sm">
+                        There are {view.game.successor_count} words that could be played by the next player.
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <>
                     <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>

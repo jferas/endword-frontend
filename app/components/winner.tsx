@@ -12,12 +12,16 @@ function secondsUntil(time: number): number {
 
 export default function WinnerScreen({
   gameId,
+  winningWord,
+  moveCount,
   playerId,
   revealAt,
   expiresAt,
   onDone,
 }: {
   gameId: number;
+  winningWord: string;
+  moveCount: number;
   playerId: string;
   revealAt: number;
   expiresAt: number;
@@ -72,9 +76,13 @@ export default function WinnerScreen({
           <span className="winner-firework" />
           <span className="winner-firework" />
         </div>
-        <p role="status" className="text-3xl font-bold sm:text-4xl">
-          You are the winner of EndWord Game #{gameId} 🎆
-        </p>
+        <div role="status" className="flex flex-col items-center gap-3">
+          <p className="text-3xl font-bold sm:text-4xl">
+            You are the winner of EndWord Game #{gameId}!
+          </p>
+          <p className="text-lg">Your winning word was <strong>{winningWord}</strong>.</p>
+          <p className="text-lg">You won in {moveCount} moves.</p>
+        </div>
       </>
     );
   }
@@ -82,7 +90,7 @@ export default function WinnerScreen({
   return (
     <form className="flex flex-col items-center gap-3" onSubmit={submit}>
       <label htmlFor="starting-word">
-        Select the starting word of 3 or 4 letters for the next game
+        As the winner, you get to select the starting word (3 or 4 letters) for the next game
       </label>
       <input
         id="starting-word"
