@@ -18,10 +18,13 @@ export type Game = {
   winner_name: string | null;
   version: number;
   move_count: number;
+  successor_count?: number;
   // Relative to the player whose ID was sent with the request.
   is_last_player: boolean;
   is_winner: boolean;
 };
+
+export type CurrentGame = Game & { successor_count: number };
 
 export type GameMove = {
   move_id: string;
@@ -74,8 +77,8 @@ export function playerRequest<T>(
   });
 }
 
-export function loadCurrentGame(playerId?: string): Promise<Game> {
-  return apiRequest<Game>("/game/current", {
+export function loadCurrentGame(playerId?: string): Promise<CurrentGame> {
+  return apiRequest<CurrentGame>("/game/current", {
     cache: "no-store",
     headers: playerId ? { "X-Player-ID": playerId } : undefined,
   });

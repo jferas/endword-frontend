@@ -232,9 +232,14 @@ export default function GameBoard() {
                 {view.game.is_last_player ? (
                   <p>Awaiting Next Player</p>
                 ) : (
-                  <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
-                    Play Next Word
-                  </button>
+                  <>
+                    <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
+                      Play Next Word
+                    </button>
+                    {view.game.successor_count !== undefined && (
+                      <p className="text-sm">There are {view.game.successor_count} possible words</p>
+                    )}
+                  </>
                 )}
                 <Link href="/game-history" className={BUTTON_CLASS}>
                   Show Game History
