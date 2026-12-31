@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { type Game, loadCompletedGames, loadCurrentGame } from "@/lib/player-api";
-
-const ROW_CLASS = "grid grid-cols-[3rem_1fr_1fr_1fr] gap-2 px-3 py-2";
+import ProfileImage from "@/app/components/profile-image";
 
 type View =
   | { state: "loading" }
@@ -58,23 +57,24 @@ export default function ArchivePage() {
           <p>No completed games yet.</p>
         ) : (
           <div className="w-full text-sm">
-            <div className={`${ROW_CLASS} font-semibold`}>
-              <span>Game</span>
-              <span>Winner</span>
-              <span>Start</span>
-              <span>End</span>
-            </div>
             <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
               {view.games.map((game) => (
                 <li key={game.game_id}>
                   <Link
                     href={`/game-history?game=${game.game_id}&from=archive`}
-                    className={`${ROW_CLASS} rounded border border-gray-300 hover:bg-gray-100 hover:text-black`}
+                    className="flex items-center gap-3 rounded border border-gray-300 px-3 py-2 hover:bg-gray-100 hover:text-black"
                   >
-                    <span>{game.game_id}</span>
-                    <span className="break-all">{game.winner_name}</span>
-                    <span className="break-all">{game.starting_word}</span>
-                    <span className="break-all">{game.current_word}</span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex justify-between gap-3">
+                        <span className="shrink-0">Game {game.game_id}</span>
+                        <span className="break-all text-right">{game.winner_name}</span>
+                      </div>
+                      <div className="flex justify-between gap-3 font-semibold">
+                        <span className="break-all">{game.starting_word}</span>
+                        <span className="break-all text-right">{game.current_word}</span>
+                      </div>
+                    </div>
+                    <ProfileImage name={game.winner_name} imageUrl={game.winner_profile_image_url} />
                   </Link>
                 </li>
               ))}

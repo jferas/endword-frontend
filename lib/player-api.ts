@@ -16,6 +16,7 @@ export type Game = {
   current_word: string;
   last_player_name: string | null;
   winner_name: string | null;
+  winner_profile_image_url: string | null;
   version: number;
   move_count: number;
   successor_count?: number;

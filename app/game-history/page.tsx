@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import ProfileImage from "@/app/components/profile-image";
 
 import {
   type Game,
@@ -10,7 +11,6 @@ import {
   loadCompletedGames,
   loadCurrentGame,
   loadGameMoves,
-  SYSTEM_PLAYER_NAME,
 } from "@/lib/player-api";
 
 type View =
@@ -67,30 +67,34 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
         <p role="alert" className="text-red-600">{view.message}</p>
       )}
       {view.state === "ready" && (
-        <ol className="max-h-[60vh] w-full divide-y divide-gray-200 overflow-y-auto rounded border border-gray-300">
-          {[
-            {
-              key: "start",
-              number: 0,
-              player: view.game.starting_player_name ?? SYSTEM_PLAYER_NAME,
-              word: view.game.starting_word,
-            },
-            ...view.moves.map((move) => ({
-              key: move.move_id,
-              number: move.version,
-              player: move.player_name,
-              word: move.new_word,
-            })),
-          ].map((entry) => (
-            <li key={entry.key} className="flex justify-between gap-4 px-3 py-2">
-              <span className="flex min-w-0 items-baseline gap-3">
-                <span className="w-8 shrink-0 text-right tabular-nums">{entry.number}</span>
-                <span className="break-all">{entry.player}</span>
-              </span>
-              <span className="font-semibold break-all">{entry.word}</span>
-            </li>
-          ))}
-        </ol>
+        <>
+          <div className="flex w-full items-center gap-3">
+            <p className="min-w-0 flex-1 break-words">
+              Starting Word: <strong>{view.game.starting_word}</strong>
+            </p>
+            <p className="min-w-0 flex-1 break-words">
+              {view.game.starting_player_name ?? "EndGame Server"}
+            </p>
+            <ProfileImage
+              name={view.game.starting_player_name ?? "EndGame Server"}
+              imageUrl={view.game.starting_player_name === null
+                ? null
+                : view.game.starting_player_profile_image_url}
+            />
+          </div>
+          {view.moves.length > 0 && (
+            <ol className="max-h-[60vh] w-full divide-y divide-gray-200 overflow-y-auto rounded border border-gray-300">
+              {view.moves.map((move) => (
+                <li key={move.move_id} className="flex items-center gap-3 px-3 py-2">
+                  <span className="w-8 shrink-0 text-right tabular-nums">{move.version}</span>
+                  <span className="min-w-0 flex-1 break-all font-semibold">{move.new_word}</span>
+                  <span className="min-w-0 flex-1 break-all text-right">{move.player_name}</span>
+                  <ProfileImage name={move.player_name} imageUrl={move.profile_image_url} />
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
       <Link
         href={backHref}
