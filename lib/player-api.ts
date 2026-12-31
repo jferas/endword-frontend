@@ -7,6 +7,12 @@ export type Player = {
   profile_image_url: string | null;
 };
 
+export type ProfileInfo = {
+  player_name: string;
+  profile_image: string | null;
+  bio: string | null;
+};
+
 export type Game = {
   game_id: number;
   status: "active" | "awaiting_next_word" | "completed";
@@ -92,6 +98,11 @@ export function loadGameMoves(gameId: number): Promise<GameMove[]> {
 // Completed games only, newest first.
 export function loadCompletedGames(): Promise<Game[]> {
   return apiRequest<Game[]>("/game/history", { cache: "no-store" });
+}
+
+export function loadProfileInfo(playerName: string): Promise<ProfileInfo> {
+  const params = new URLSearchParams({ player_name: playerName });
+  return apiRequest<ProfileInfo>(`/players/profile_info_by_name?${params}`, { cache: "no-store" });
 }
 
 export async function loadPlayer(): Promise<Player> {
