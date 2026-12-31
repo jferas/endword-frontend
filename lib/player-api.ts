@@ -19,6 +19,7 @@ export type Game = {
   starting_word: string;
   starting_player_name: string | null;
   starting_player_profile_image_url: string | null;
+  starting_player_is_registered: boolean;
   current_word: string;
   last_player_name: string | null;
   winner_name: string | null;
@@ -38,6 +39,7 @@ export type GameMove = {
   game_id: number;
   player_name: string;
   profile_image_url: string | null;
+  player_is_registered: boolean;
   new_word: string;
   version: number;
 };

@@ -18,8 +18,13 @@ type View =
   | { state: "error"; message: string }
   | { state: "ready"; game: Game; moves: GameMove[] };
 
-function profileViewerHref(name: string | null, gameId: number, backHref: "/" | "/archive") {
-  if (!name?.trim()) return undefined;
+function profileViewerHref(
+  name: string | null,
+  isRegistered: boolean,
+  gameId: number,
+  backHref: "/" | "/archive",
+) {
+  if (!isRegistered || !name?.trim()) return undefined;
   const params = new URLSearchParams({ player_name: name, game: String(gameId) });
   if (backHref === "/archive") params.set("from", "archive");
   return `/profile-viewer?${params}`;
@@ -83,11 +88,18 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
               {view.game.starting_player_name ?? "EndGame Server"}
             </p>
             <ProfileImage
-              name={view.game.starting_player_name ?? "EndGame Server"}
-              href={profileViewerHref(view.game.starting_player_name, view.game.game_id, backHref)}
-              imageUrl={view.game.starting_player_name === null
-                ? null
-                : view.game.starting_player_profile_image_url}
+              name={view.game.starting_player_name === null
+                ? "EndGame Server"
+                : view.game.starting_player_is_registered ? view.game.starting_player_name : null}
+              href={profileViewerHref(
+                view.game.starting_player_name,
+                view.game.starting_player_is_registered,
+                view.game.game_id,
+                backHref,
+              )}
+              imageUrl={view.game.starting_player_is_registered
+                ? view.game.starting_player_profile_image_url
+                : null}
             />
           </div>
           {view.moves.length > 0 && (
@@ -98,9 +110,14 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
                   <span className="min-w-0 flex-1 break-all font-semibold">{move.new_word}</span>
                   <span className="min-w-0 break-all text-right">{move.player_name}</span>
                   <ProfileImage
-                    name={move.player_name}
-                    imageUrl={move.profile_image_url}
-                    href={profileViewerHref(move.player_name, view.game.game_id, backHref)}
+                    name={move.player_is_registered ? move.player_name : null}
+                    imageUrl={move.player_is_registered ? move.profile_image_url : null}
+                    href={profileViewerHref(
+                      move.player_name,
+                      move.player_is_registered,
+                      view.game.game_id,
+                      backHref,
+                    )}
                   />
                 </li>
               ))}

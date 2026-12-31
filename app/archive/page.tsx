@@ -66,7 +66,7 @@ export default function ArchivePage() {
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex justify-between gap-3">
-                        <span className="shrink-0">Game {game.game_id}</span>
+                        <span>{game.move_count} moves in Game {game.game_id}</span>
                         <span className="break-all text-right">{game.winner_name}</span>
                       </div>
                       <div className="flex justify-between gap-3 font-semibold">
