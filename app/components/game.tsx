@@ -54,7 +54,7 @@ function WordForm({
   onDone: () => void;
 }) {
   const [word, setWord] = useState(game.current_word);
-  const [message, setMessage] = useState("Add 1 to 3 letters to play next word.");
+  const [message, setMessage] = useState("Remove 1 (optional), add 1–3 letters. Word must grow!");
   const [submitting, setSubmitting] = useState(false);
   const [answered, setAnswered] = useState(false);
   // Counts failed length checks so that each one restarts the error timer; 0 hides it.
