@@ -125,7 +125,11 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-xl space-y-6 p-4">
-      <h1 className="text-3xl font-bold text-blue-700">Your EndWord Profile</h1>
+      <h1 className="text-3xl font-bold text-blue-700">
+        {player && player.player_type !== "anonymous" && player.player_name
+          ? `Profile for ${player.player_name}`
+          : "Your Profile"}
+      </h1>
       {loading && <p>Loading your profile...</p>}
       {error && <p role="alert" className="text-red-700">{error}</p>}
       {message && <p role="status"><span className="text-black">Last activity: </span><span className="text-green-700">{message}</span></p>}
