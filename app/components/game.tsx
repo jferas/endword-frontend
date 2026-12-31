@@ -38,6 +38,10 @@ type View =
   | { state: "error"; message: string }
   | { state: "ready"; game: Game; playerId: string; playerName: string };
 
+function possibleWordsHint(count: number): string {
+  return count === 1 ? "There is 1 possible word" : `There are ${count} possible words`;
+}
+
 function WordForm({
   game,
   playerId,
@@ -119,7 +123,7 @@ function WordForm({
         <p role="status" className="text-sm">{message}</p>
       )}
       {game.successor_count !== undefined && (
-        <p className="text-sm">There are {game.successor_count} possible words</p>
+        <p className="text-sm">{possibleWordsHint(game.successor_count)} you could play.</p>
       )}
       <div className="flex items-center gap-3">
         <button
@@ -250,7 +254,7 @@ export default function GameBoard() {
                     <p>Awaiting Next Player</p>
                     {view.game.successor_count !== undefined && (
                       <p className="text-sm">
-                        There are {view.game.successor_count} possible words that they could play.
+                        {possibleWordsHint(view.game.successor_count)} that they could play.
                       </p>
                     )}
                   </>
@@ -260,7 +264,7 @@ export default function GameBoard() {
                       Play Next Word
                     </button>
                     {view.game.successor_count !== undefined && (
-                      <p className="text-sm">There are {view.game.successor_count} possible words</p>
+                      <p className="text-sm">{possibleWordsHint(view.game.successor_count)} that you could play.</p>
                     )}
                   </>
                 )}
