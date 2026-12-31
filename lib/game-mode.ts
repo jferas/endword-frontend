@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const TAPS_REQUIRED = 3;
+const TAPS_REQUIRED = 2;
 const MAX_TAP_GAP_MS = 1500;
 
 // Held in memory only, so a page reload returns to demo mode.
