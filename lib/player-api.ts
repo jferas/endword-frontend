@@ -36,7 +36,7 @@ export type GameMove = {
 };
 
 // Shown where a word was chosen by the game rather than a player.
-export const SYSTEM_PLAYER_NAME = "EndWord Chosen";
+export const SYSTEM_PLAYER_NAME = "EndWord Server";
 
 export type MoveResponse = {
   accepted: boolean;
