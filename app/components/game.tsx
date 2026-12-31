@@ -20,8 +20,8 @@ const BUTTON_CLASS =
   "rounded bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
 const POLL_INTERVAL_MS = 2000;
 const RESULT_DISPLAY_MS = 5000;
-const LENGTH_ERROR_MS = 3000;
-const WINNER_ANNOUNCEMENT_MS = 5000;
+const LENGTH_ERROR_MS = 8000;
+const WINNER_ANNOUNCEMENT_MS = 8000;
 // Matches the backend's window for the winner to choose a word.
 const WINNER_TIMEOUT_MS = 60 * 1000;
 
