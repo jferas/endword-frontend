@@ -55,7 +55,13 @@ export type MoveResponse = {
 
 const PLAYER_ID_KEY = "endword_player_id";
 
-async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+export class ApiRequestError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+  }
+}
+
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiUrl) {
     throw new Error("The player API is not configured. Set NEXT_PUBLIC_API_URL.");
@@ -67,10 +73,10 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
       const error = data.error;
       if (typeof error === "object" && error !== null && "message" in error &&
           typeof error.message === "string") {
-        throw new Error(error.message);
+        throw new ApiRequestError(error.message, response.status);
       }
     }
-    throw new Error(`Request failed (${response.status}). Please try again.`);
+    throw new ApiRequestError(`Request failed (${response.status}). Please try again.`, response.status);
   }
   return response.json() as Promise<T>;
 }

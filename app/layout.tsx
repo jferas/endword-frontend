@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import GameModeLink from "./components/game-mode-link";
 import TitleLink from "./components/title-link";
+import AdminLink from "./components/admin-link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
             <TitleLink />
             <nav aria-label="Main navigation" className="flex items-center gap-4">
+              <AdminLink />
               <GameModeLink href="/archive" label="Archive" />
               <GameModeLink href="/profile" label="Profile" />
               <Link href="/help">Help</Link>
