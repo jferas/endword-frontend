@@ -329,6 +329,11 @@ export default function GameBoard() {
                     <button type="button" className={BUTTON_CLASS} onClick={() => setPlaying(true)}>
                       Play Next Word
                     </button>
+                    <HintButton
+                      key={gameRoundKey(view.game)}
+                      game={view.game}
+                      incorrectGuesses={incorrectGuesses.roundKey === gameRoundKey(view.game) ? incorrectGuesses.count : 0}
+                    />
                     {view.game.successor_count !== undefined && (
                       <p className="text-sm">{possibleWordsHint(view.game.successor_count)} that you could play.</p>
                     )}
@@ -340,11 +345,6 @@ export default function GameBoard() {
                 <p className="text-sm">Playing as: {view.playerName}</p>
               </>
             )}
-            <HintButton
-              key={gameRoundKey(view.game)}
-              game={view.game}
-              incorrectGuesses={incorrectGuesses.roundKey === gameRoundKey(view.game) ? incorrectGuesses.count : 0}
-            />
           </>
         ) : (
           <>
