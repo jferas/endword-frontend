@@ -74,6 +74,7 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
       <h1 className="text-center text-2xl font-semibold">
         Game History{view.state === "ready" && `, Game: ${view.game.game_id}`}
       </h1>
+      <h2 className="text-center text-sm">Tap a player&apos;s profile image to see their details.</h2>
       {view.state === "loading" && <p role="status">Loading...</p>}
       {view.state === "error" && (
         <p role="alert" className="text-red-600">{view.message}</p>
