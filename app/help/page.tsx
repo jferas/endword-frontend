@@ -22,6 +22,12 @@ export default function HelpPage() {
           &quot;b&quot; and &quot;o&quot; to make &quot;boat&quot;.
         </li>
         <li>
+          <strong>Get a hint when you need one.</strong> If there are five or
+          fewer possible next words, a <strong>Need A Hint?</strong> button appears after two incorrect
+          guesses or more than 30 seconds viewing the current word. Hints tell
+          you which letters to remove and add without revealing the answer.
+        </li>
+        <li>
           <strong>Take turns.</strong> Another player must play before you can
           build on the latest word again.
         </li>

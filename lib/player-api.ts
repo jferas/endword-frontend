@@ -49,6 +49,7 @@ export const SYSTEM_PLAYER_NAME = "EndWord Server";
 
 export type MoveResponse = {
   accepted: boolean;
+  reason?: "invalid_word" | "illegal_extension" | "previous_player" | "daily_limit_exceeded" | "game_not_active" | null;
   message: string;
   game: Game;
 };
@@ -97,6 +98,13 @@ export function loadCurrentGame(playerId?: string): Promise<CurrentGame> {
     cache: "no-store",
     headers: playerId ? { "X-Player-ID": playerId } : undefined,
   });
+}
+
+export type Hint = { text: string };
+
+export function loadHints(currentWord: string): Promise<Hint[]> {
+  const params = new URLSearchParams({ current_word: currentWord });
+  return apiRequest<Hint[]>(`/game/get_hints?${params}`, { cache: "no-store" });
 }
 
 export function loadGameMoves(gameId: number): Promise<GameMove[]> {

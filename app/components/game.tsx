@@ -24,6 +24,9 @@ const LENGTH_ERROR_MS = 8000;
 const WINNER_ANNOUNCEMENT_MS = 8000;
 // Matches the backend's window for the winner to choose a word.
 const WINNER_TIMEOUT_MS = 60 * 1000;
+const HINT_DELAY_MS = 30 * 1000;
+const HINT_MAX_SUCCESSORS = 5;
+const HINT_INCORRECT_GUESSES = 2;
 
 type Win = {
   gameId: number;
@@ -42,16 +45,58 @@ function possibleWordsHint(count: number): string {
   return count === 1 ? "There is 1 possible word" : `There are ${count} possible words`;
 }
 
+function gameRoundKey(game: Game): string {
+  return `${game.game_id}:${game.version}:${game.current_word}`;
+}
+
+function HintButton({ game, incorrectGuesses }: { game: Game; incorrectGuesses: number }) {
+  const [delayPassed, setDelayPassed] = useState(false);
+
+  useEffect(() => {
+    let elapsed = 0;
+    let visibleSince = document.hidden ? null : Date.now();
+    let timer: number | undefined;
+
+    function update() {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      if (visibleSince !== null) elapsed += now - visibleSince;
+      visibleSince = document.hidden ? null : now;
+      if (elapsed > HINT_DELAY_MS) {
+        setDelayPassed(true);
+      } else if (visibleSince !== null) {
+        timer = window.setTimeout(update, HINT_DELAY_MS - elapsed + 1);
+      }
+    }
+
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  if (game.status !== "active" || game.successor_count === undefined ||
+      game.successor_count > HINT_MAX_SUCCESSORS ||
+      (!delayPassed && incorrectGuesses < HINT_INCORRECT_GUESSES)) return null;
+
+  const params = new URLSearchParams({ current_word: game.current_word });
+  return <Link href={`/hints?${params}`} className={BUTTON_CLASS}>Need A Hint?</Link>;
+}
+
 function WordForm({
   game,
   playerId,
   onGameChange,
   onDone,
+  onIncorrectGuess,
 }: {
   game: Game;
   playerId: string;
   onGameChange: (game: Game) => void;
   onDone: () => void;
+  onIncorrectGuess: () => void;
 }) {
   const [word, setWord] = useState(game.current_word);
   const [message, setMessage] = useState("Remove 1 (optional), add 1–3 letters. Word must grow!");
@@ -77,6 +122,7 @@ function WordForm({
     const addedLetters = word.trim().length - game.current_word.length;
     if (addedLetters < 1 || addedLetters > 3) {
       setLengthError((count) => count + 1);
+      onIncorrectGuess();
       return;
     }
     setLengthError(0);
@@ -88,6 +134,10 @@ function WordForm({
         expected_version: game.version,
       });
       onGameChange(response.game);
+      if (!response.accepted && gameRoundKey(response.game) === gameRoundKey(game) &&
+          (response.reason === "invalid_word" || response.reason === "illegal_extension")) {
+        onIncorrectGuess();
+      }
       setMessage(response.accepted ? "Submission Accepted" : response.message);
     } catch (error) {
       const latest = await loadCurrentGame(playerId).catch(() => null);
@@ -144,6 +194,7 @@ function WordForm({
 export default function GameBoard() {
   const [view, setView] = useState<View>({ state: "loading" });
   const [playing, setPlaying] = useState(false);
+  const [incorrectGuesses, setIncorrectGuesses] = useState({ roundKey: "", count: 0 });
   const stopPlaying = useCallback(() => setPlaying(false), []);
   const [win, setWin] = useState<Win | null>(null);
   const finishWin = useCallback((game?: Game) => {
@@ -154,7 +205,15 @@ export default function GameBoard() {
   }, []);
 
   function updateGame(game: Game) {
-    setView((current) => (current.state === "ready" ? { ...current, game } : current));
+    setView((current) => (current.state === "ready" ? {
+      ...current,
+      game: {
+        ...game,
+        successor_count: gameRoundKey(game) === gameRoundKey(current.game)
+          ? game.successor_count ?? current.game.successor_count
+          : game.successor_count,
+      },
+    } : current));
     if (game.status === "awaiting_next_word" && game.is_winner) {
       const now = Date.now();
       setPlaying(false);
@@ -246,6 +305,13 @@ export default function GameBoard() {
                 playerId={view.playerId}
                 onGameChange={updateGame}
                 onDone={stopPlaying}
+                onIncorrectGuess={() => {
+                  const roundKey = gameRoundKey(view.game);
+                  setIncorrectGuesses((current) => ({
+                    roundKey,
+                    count: current.roundKey === roundKey ? current.count + 1 : 1,
+                  }));
+                }}
               />
             ) : (
               <>
@@ -274,6 +340,11 @@ export default function GameBoard() {
                 <p className="text-sm">Playing as: {view.playerName}</p>
               </>
             )}
+            <HintButton
+              key={gameRoundKey(view.game)}
+              game={view.game}
+              incorrectGuesses={incorrectGuesses.roundKey === gameRoundKey(view.game) ? incorrectGuesses.count : 0}
+            />
           </>
         ) : (
           <>
