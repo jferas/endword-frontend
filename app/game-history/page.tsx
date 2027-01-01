@@ -85,11 +85,11 @@ function GameHistory({ gameId, backHref }: { gameId: number | null; backHref: "/
               Starting Word: <strong>{view.game.starting_word}</strong>
             </p>
             <p className="min-w-0 break-words text-right">
-              {view.game.starting_player_name ?? "EndGame Server"}
+              {view.game.starting_player_name ?? "EndWord Server"}
             </p>
             <ProfileImage
               name={view.game.starting_player_name === null
-                ? "EndGame Server"
+                ? "EndWord Server"
                 : view.game.starting_player_is_registered ? view.game.starting_player_name : null}
               href={profileViewerHref(
                 view.game.starting_player_name,
