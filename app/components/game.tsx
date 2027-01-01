@@ -168,12 +168,12 @@ function WordForm({
         spellCheck={false}
       />
       {lengthError ? (
-        <p role="alert" className="text-sm text-red-600">Your word must be 1 to 3 letters longer.</p>
+        <p role="alert" className="text-sm font-semibold text-red-600">Your word must be 1 to 3 letters longer.</p>
       ) : (
-        <p role="status" className="text-sm">{message}</p>
+        <p role="status" className="text-sm font-semibold">{message}</p>
       )}
       {game.successor_count !== undefined && (
-        <p className="text-sm">{possibleWordsHint(game.successor_count)} you could play.</p>
+        <p className="text-sm font-semibold">{possibleWordsHint(game.successor_count)} you could play.</p>
       )}
       <div className="flex items-center gap-3">
         <button
@@ -285,9 +285,9 @@ export default function GameBoard() {
 
   return (
     <main className={`flex flex-1 flex-col items-center px-6 pb-10 text-center ${playing ? "gap-2 pt-4" : "gap-4 pt-10"}`}>
-      {view.state === "loading" && <p role="status">Loading...</p>}
+      {view.state === "loading" && <p role="status" className="font-semibold">Loading...</p>}
       {view.state === "error" && (
-        <p role="alert" className="text-red-600">{view.message}</p>
+        <p role="alert" className="font-semibold text-red-600">{view.message}</p>
       )}
       {view.state === "ready" &&
         (playing || view.game.status === "active" ? (
@@ -298,7 +298,9 @@ export default function GameBoard() {
                 : `Word: #${view.game.move_count}, Game: ${view.game.game_id}`}
             </h1>
             <p className="text-4xl font-bold break-all">{view.game.current_word}</p>
-            <p className="text-sm">Played by: {view.game.last_player_name ?? SYSTEM_PLAYER_NAME}</p>
+            <p className="text-sm font-semibold">
+              <span className="font-normal">Played by:</span> {view.game.last_player_name ?? SYSTEM_PLAYER_NAME}
+            </p>
             {playing ? (
               <WordForm
                 game={view.game}
@@ -317,9 +319,9 @@ export default function GameBoard() {
               <>
                 {view.game.is_last_player ? (
                   <>
-                    <p>Awaiting Next Player</p>
+                    <p className="font-semibold">Awaiting Next Player</p>
                     {view.game.successor_count !== undefined && (
-                      <p className="text-sm">
+                      <p className="text-sm font-semibold">
                         {possibleWordsHint(view.game.successor_count)} that they could play.
                       </p>
                     )}
@@ -335,14 +337,16 @@ export default function GameBoard() {
                       incorrectGuesses={incorrectGuesses.roundKey === gameRoundKey(view.game) ? incorrectGuesses.count : 0}
                     />
                     {view.game.successor_count !== undefined && (
-                      <p className="text-sm">{possibleWordsHint(view.game.successor_count)} that you could play.</p>
+                      <p className="text-sm font-semibold">{possibleWordsHint(view.game.successor_count)} that you could play.</p>
                     )}
                   </>
                 )}
                 <Link href="/game-history" className={BUTTON_CLASS}>
                   Show Game History
                 </Link>
-                <p className="text-sm">Playing as: {view.playerName}</p>
+                <p className="text-sm font-semibold">
+                  <span className="font-normal">Playing as:</span> {view.playerName}
+                </p>
               </>
             )}
           </>
@@ -350,7 +354,7 @@ export default function GameBoard() {
           <>
             <p className="text-xl font-semibold">Awaiting Next Game</p>
             {!view.game.is_winner && (
-              <p className="break-all">
+              <p className="break-all font-semibold">
                 {view.game.winner_name} won with the word: <strong>{view.game.current_word}</strong>
               </p>
             )}

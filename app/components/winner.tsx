@@ -80,8 +80,8 @@ export default function WinnerScreen({
           <p className="text-3xl font-bold sm:text-4xl">
             You are the winner of EndWord Game #{gameId}!
           </p>
-          <p className="text-lg">Your winning word was <strong>{winningWord}</strong>.</p>
-          <p className="text-lg">You won in {moveCount} moves.</p>
+          <p className="text-lg font-semibold">Your winning word was <strong>{winningWord}</strong>.</p>
+          <p className="text-lg font-semibold">You won in {moveCount} moves.</p>
         </div>
       </>
     );
@@ -89,7 +89,7 @@ export default function WinnerScreen({
 
   return (
     <form className="flex flex-col items-center gap-3" onSubmit={submit}>
-      <label htmlFor="starting-word">
+      <label htmlFor="starting-word" className="font-semibold">
         As the winner, you get to select the starting word (3 or 4 letters) for the next game
       </label>
       <input
@@ -103,7 +103,7 @@ export default function WinnerScreen({
         autoCorrect="off"
         spellCheck={false}
       />
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
       <div className="flex items-center gap-3">
         <button
           type="submit"

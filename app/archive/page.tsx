@@ -47,7 +47,8 @@ export default function ArchivePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-4">
-      <h1 className="text-center text-2xl font-semibold">Archive</h1>
+      <h1 className="text-center text-2xl font-semibold">Archive of Played Games</h1>
+      <h2 className="text-center text-sm">Tap a game to see its move history.</h2>
       {view.state === "loading" && <p role="status">Loading...</p>}
       {view.state === "error" && (
         <p role="alert" className="text-red-600">{view.message}</p>
